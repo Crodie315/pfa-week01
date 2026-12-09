@@ -37,10 +37,10 @@
 
 I built the fix into the script itself, so PowerShell only ever needs one command:
 
-1. **Bootstrap to `mayapy`.** The script tries `import maya.cmds`. If that fails, it knows it's running under plain Python. It then finds `mayapy` (checking `MAYA\_LOCATION`, then the standard install paths for Maya 2022–2026) and re-runs itself there with the same arguments. An environment variable (`PFA\_BOOTSTRAPPED`) stops it from relaunching forever if something goes wrong.
+1. **Bootstrap to `mayapy`.** The script tries `import maya.cmds`. If that fails, it knows it's running under plain Python. It then finds `mayapy` (checking `MAYA_LOCATION`, then the standard install paths for Maya 2022–2026) and re-runs itself there with the same arguments. An environment variable (`PFA_BOOTSTRAPPED`) stops it from relaunching forever if something goes wrong.
 2. **Headless mode.** Under `mayapy`, the script calls `maya.standalone.initialize()`, does the work, and saves a `.ma` file that I can open in Maya.
 3. **GUI mode (`--gui`).** The script launches the full Maya application with `maya -command "python(...)"`, which opens the tool window as soon as Maya finishes loading.
-4. **Windows path bug (found during revision).** The first `--gui` version would break on Windows because the folder path `C:\\Users\\...` was inserted into a Python string, where `\\U` is read as an escape code. It also hard-coded the module name. I now convert the path to forward slashes and read the module name from the file name.
+4. **Windows path bug (found during revision).** The first `--gui` version would break on Windows because the folder path `C:\Users\...` was inserted into a Python string, where `\U` is read as an escape code. It also hard-coded the module name. I now convert the path to forward slashes and read the module name from the file name.
 
 Result: `python3 yourtool.py --gui` from PowerShell opens Maya with the tool window, and `python3 yourtool.py` with no flags runs headless and saves the result.
 
