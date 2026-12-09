@@ -105,8 +105,10 @@ def launch_maya_gui():
     if not maya_app:
         sys.exit("ERROR: could not find the Maya application. Set MAYA_LOCATION, or open Maya yourself "
                  "and paste this file into the Script Editor.")
-    folder = os.path.dirname(os.path.abspath(__file__))
-    startup = "python(\"import sys; sys.path.insert(0, '%s'); import yourtool; yourtool.show_ui()\")" % folder
+    # forward slashes: a Windows path like C:\Users would otherwise break the Python string below
+    folder = os.path.dirname(os.path.abspath(__file__)).replace("\\", "/")
+    module = os.path.splitext(os.path.basename(__file__))[0]    # works whatever this file is named
+    startup = "python(\"import sys; sys.path.insert(0, '%s'); import %s; %s.show_ui()\")" % (folder, module, module)
     print("[gui] launching %s (this takes a moment)" % maya_app)
     sys.exit(subprocess.call([maya_app, "-command", startup]))
 
@@ -115,7 +117,9 @@ def launch_maya_gui():
 # moment it finishes loading. This is the one-command "give me the tool" path. The error message
 # is deliberately actionable: it tells the user the two ways to fix it rather than just failing.
 # Note the failure is sys.exit with a message, not a raised exception - a user running this from a
-# terminal wants a sentence, not a traceback.
+# terminal wants a sentence, not a traceback. The module name is read from __file__ instead of being
+# hard-coded, so the same code works as yourtool.py or yourtool_annotated.py, and the folder path is
+# converted to forward slashes because "C:\Users\..." inside a Python string is an escape-code error.
 
 
 # If `maya` cannot be imported we are running under plain python3, so re-run this same file under mayapy.
